@@ -1,5 +1,8 @@
 package com.bookmyslot.user.service;
 
+import com.bookmyslot.security.JwtService;
+import com.bookmyslot.user.dto.LoginRequest;
+import com.bookmyslot.user.dto.LoginResponse;
 import com.bookmyslot.user.dto.RegisterRequest;
 import com.bookmyslot.user.dto.RegisterResponse;
 import com.bookmyslot.user.entity.Role;
@@ -17,6 +20,7 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final JwtService jwtService;
 
     @Override
     public RegisterResponse register(RegisterRequest request) {
@@ -42,5 +46,26 @@ public class UserServiceImpl implements UserService {
                 savedUser.getEmail(),
                 savedUser.getRole().name()
         );
+    }
+
+    @Override
+    public LoginResponse login(LoginRequest request) {
+
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid email or password"
+                ));
+
+        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Invalid email or password"
+            );
+        }
+
+        String token = jwtService.generateToken(user.getEmail());
+
+        return new LoginResponse(token, "Bearer");
     }
 }
