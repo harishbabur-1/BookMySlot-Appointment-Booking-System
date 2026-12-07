@@ -1,6 +1,8 @@
 package com.bookmyslot.auth.controller;
 
 import com.bookmyslot.security.SecurityConfig;
+import com.bookmyslot.security.JwtService;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import com.bookmyslot.user.dto.LoginRequest;
 import com.bookmyslot.user.dto.LoginResponse;
 import com.bookmyslot.user.dto.RegisterRequest;
@@ -11,7 +13,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.web.server.ResponseStatusException;
@@ -30,6 +31,9 @@ class AuthControllerTest {
 
     @MockitoBean
     private UserService userService;
+
+    @MockitoBean
+    private JwtService jwtService;
 
     @Test
     void register_shouldReturn201() throws Exception {
